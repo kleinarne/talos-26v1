@@ -101,8 +101,6 @@ spec:
               backupOwnerReference: self
               immediate: true
               suspend: false
-        recovery:
-          enabled: false
 
     redis:
       enabled: true
