@@ -95,8 +95,6 @@ spec:
               backupOwnerReference: self
               immediate: true
               suspend: false
-        recovery:
-          enabled: false
     credentials:
       garage:
         type: s3

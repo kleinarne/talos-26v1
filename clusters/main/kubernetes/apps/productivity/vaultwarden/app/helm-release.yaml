@@ -72,7 +72,6 @@ spec:
               immediate: true
               suspend: false
         recovery:
-          enabled: true
           credentials: garage
     persistence:
       data:

@@ -64,10 +64,19 @@ If these are gone, this document cannot help:
 - [ ] Restore PVCs via VolSync/Restic from Garage buckets
 - [ ] Restore CNPG databases from backups — bootstrap each Cluster in
       recovery mode against the same object store (TC values
-      `cnpg.main.mode: recovery` + `recovery.enabled: true`;
-      barmanObjectStore destinationPath, endpointURL, and S3 credentials
-      from the app's clusterenv values). Base backup + WAL = PITR from
-      the oldest retained backup (~30d window).
+      `cnpg.main.mode: recovery` + `recovery: { credentials: ... }`;
+      `recovery.enabled` no longer exists — the common ≥30.4 values
+      schema rejects it, trueforge-org/truecharts#54863; barmanObjectStore
+      destinationPath, endpointURL, and S3 credentials from the app's
+      clusterenv values). Base backup + WAL = PITR from the oldest
+      retained backup (~30d window).
+- [ ] CAUTION — fresh-install backup clobbering (PKM Cluster Disaster
+      Recovery founding artifact, 2026-11-14): a fresh install fires the
+      first VolSync sync and the immediate CNPG scheduled backup BEFORE
+      restored data is in place. Suspend backup writers first
+      (install → restore → verify → unsuspend): on restore day set
+      `scheduledBackups[].suspend: true` and volsync `src.enabled: false`
+      per app, and unsuspend only after verifying the restore.
 - [ ] CAUTION when verifying: `kubectl get backup` resolves to
       Longhorn's kind on this cluster and shows empty — always
       `kubectl get backup.postgresql.cnpg.io -A` (see
@@ -112,6 +121,11 @@ If these are gone, this document cannot help:
   recovery does not have to disambiguate zombie cluster_v3 copies.
 - **[FILL IN: secrets inventory — everything not covered by SOPS in the
   repo]**
+- **lldap and authelia have CNPG backups but no committed restore path**
+  (found 2026-11-15 while fixing the common-30.4 schema breakage: neither
+  sets `cnpg.main.mode: recovery`, so a rebuild bootstraps both clusters
+  empty). Restore-path values plus backup-writer suspend guards are
+  gated G1 work in the PKM Cluster Disaster Recovery project.
 - **CNPG restores never exercised:** backups are proven present and
   coherent (2026-10-19 census), but a recovery-bootstrap drill has never
   been run. Until it has, Phase 4 CNPG restore is theory, consistent
