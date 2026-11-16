@@ -37,7 +37,7 @@ terminalDefaults:
 operator:
     image:
         repository: ghcr.io/open-webui/terminals-operator
-        tag: latest@sha256:93a9d245cf556374a3afef17ccfa8fc12edd16b7c0f7747a2d91fa9af9f8589d
+        tag: latest@sha256:011ff0937f1e4f4c4ce2d207ef5107fd03f019b58ce03f552cb2c4c0c6fffb1f
         pullPolicy: IfNotPresent
     replicaCount: 1
     resources:
