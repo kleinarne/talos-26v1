@@ -35,10 +35,12 @@
     "github>trueforge-org/renovate-config//.github/renovate/special/quickMerge.json5"
   ],
 
+  // Assignee me so Renovate PRs surface in "My Work" with notifications instead of
+  // needing a repo dive; reviewing them is the repo owner's responsibility.
   "assignees": ["kleinarne"],
 
-  // Schedule rules below (nginx night window) are evaluated in this timezone; without
-  // it Renovate assumes UTC and the window shifts by an hour.
+  // The cluster lives in Europe/Berlin: timezone-dependent logic must evaluate in
+  // local time, not UTC, so DST shifts never silently move schedule windows.
   "timezone": "Europe/Berlin",
 
   "flux": {
@@ -76,17 +78,14 @@
       // 1.36, version-skew policy forbids a newer kubelet than the API server, and
       // clustertool does not support 1.37 yet. Lift only together with the
       // coordinated Talos 1.14 + k8s 1.37 upgrade.
+      // Note: the Talos installer (ghcr.io/siderolabs/installer) is deliberately NOT
+      // pinned: within-line Talos patches are the security updates we want flowing
+      // (manual under the infra block above), majors are gated by dashboard approval
+      // upstream. The factory schematic install image is not Renovate-tracked and is
+      // hand-synced with talosVersion (see talconfig.yaml).
       "description": ["Pin kubelet to the 1.36.x line until the coordinated Talos 1.14 + k8s 1.37 upgrade."],
       "matchPackageNames": ["ghcr.io/siderolabs/kubelet"],
       "allowedVersions": ["1.36.x"]
-    },
-    {
-      "description": ["Merge ingress-nginx updates only at night: upgrade blips land in the 23:00-06:00 window."],
-      "matchFileNames": [
-        "clusters/main/kubernetes/networking/nginx-internal/**",
-        "clusters/main/kubernetes/networking/nginx-external/**"
-      ],
-      "schedule": ["after 11pm and before 6am"]
     },
     {
       // Full rationale: PR #331 ("keep broker cloudflared image updates manual"). In
