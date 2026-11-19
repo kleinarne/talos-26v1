@@ -21,6 +21,14 @@
   //    (.github/renovate/basics/labels.json5). The local type/* label copies and the
   //    old ignorePresets(labels) were dropped in this change: they were a hand-copied
   //    subset of exactly this preset's labels.
+  //  - flux manager patterns (kinds/flux.json5) are used as-is: this repo follows
+  //    the standardized layout. All tracked flux references live in on-pattern
+  //    files (app/helm-release.yaml and app/helmrelease.yaml, both matched by
+  //    the helm-?releases? pattern; repositories/oci/*.yaml). flux-system/flux/
+  //    flux.yaml references its OCIRepository by name only and tracks nothing.
+  //    The former broad local flux.fileMatch covered nothing extra (and no .j2
+  //    files exist anywhere) - it was a vestige of the pre-rework config and was
+  //    removed.
   "extends": [
     "config:recommended",
     "github>trueforge-org/renovate-config"
@@ -42,14 +50,6 @@
   // The cluster lives in Europe/Berlin: timezone-dependent logic must evaluate in
   // local time, not UTC, so DST shifts never silently move schedule windows.
   "timezone": "Europe/Berlin",
-
-  "flux": {
-    // Broad match: HelmRelease chart/image references in this repo live in per-app
-    // YAML files, not in files named helm-release(s).yaml, so upstream's narrow flux
-    // patterns alone would not see them. fileMatch arrays merge (union) with the
-    // preset's own patterns.
-    "fileMatch": ["/\\.yaml(?:\\.j2)?$/"]
-  },
 
   "packageRules": [
     {
