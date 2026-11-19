@@ -2,15 +2,15 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "github>trueforge-org/truecharts//.github/renovate/main.json5"
+    "github>trueforge-org/renovate-config"
   ],
   "ignorePresets": [
-    "github>trueforge-org/truecharts//.github/renovate/basics/labels.json5"
+    "github>trueforge-org/renovate-config//.github/renovate/basics/labels.json5"
   ],
   "assignees": ["kleinarne"],
   "timezone": "Europe/Berlin",
   "flux": {
-    "fileMatch": ["/\\.yaml(?:\\.j2)?$/"]
+    "fileMatch": ["/\.yaml(?:\.j2)?$/"]
   },
   "packageRules": [
     {
