@@ -7,6 +7,13 @@
 > spare NVMe is still empty. Hardware models are published per the
 > ADR-002 redaction rule (models are publishable context, not
 > secrets; device serial numbers are not).
+>
+> **Phase C/D execution addendum added 2026-11-20** (hard gates
+> G1–G4 in Preconditions, window sequence + restore order in
+> Phase C, verification detail in Phase D, restore-window rollback
+> semantics — session-ratified plan). Its checkboxes stay
+> unchecked until executed; the 2026-11-08 execution report below
+> remains the only executed actuals until the Phase D report lands.
 
 ## Goal
 
@@ -14,9 +21,9 @@ Structural fix for the etcd fsync freeze mechanism (ADR-001) per ADR-004:
 swap the host mainboard to one with M.2 sockets, create a dedicated
 single-device ZFS pool on the spare 1 TB NVMe, and rebuild the cluster VM
 with its system/EPHEMERAL disk on that pool. The rebuild doubles as the
-live rehearsal of DISASTER-RECOVERY.md Phases 1–3, minus the TrueNAS
-reinstall step (the existing install boots from its boot device — only
-the pool-import and rebuild steps are rehearsed).
+live rehearsal of DISASTER-RECOVERY.md Phases 3–4 (Phases 1–2 were
+exercised by the 2026-11-08 bring-up: pool import on the existing
+install, no reinstall step).
 
 ## Preconditions
 
@@ -31,8 +38,8 @@ the pool-import and rebuild steps are rehearsed).
 - [ ] No pre-window bench — no spare PSU exists. All board checks run
       in-window instead (Phase A0 + Phase A): after shutdown, power the
       X470D4U on the desk from the host's own PSU (board + PSU only, no
-      CPU/RAM — the AST2500 runs on standby power): BMC reachable on
-      the dedicated IPMI LAN port via a direct laptop link or isolated
+      CPU/RAM — the AST2500 runs on standby power): BMC reachable on the
+      dedicated IPMI LAN port via a direct laptop link or isolated
       L2 segment; update the AST2500 BMC firmware there (the update
       needs a network — "before LAN exposure" means before the REAL
       LAN, which an isolated in-window link satisfies identically);
@@ -73,6 +80,53 @@ the pool-import and rebuild steps are rehearsed).
 - [ ] Current host outputs re-saved on execution day:
       `zpool status` and `zfs list -t volume` (topology findings as of
       2026-10-10 are already recorded in ADR-001/ADR-004 and here)
+
+### Phase C hard gates (addendum 2026-11-20 — all hold before the window opens)
+
+- [ ] **G1 — lldap + authelia restore paths** (DR-skeleton known gap,
+      found 2026-11-15): committed `cnpg.main.mode: recovery` +
+      `password` + `recovery: { credentials: garage }` for both,
+      mirroring the nextcloud/immich/paperless-ngx/vaultwarden
+      pattern — parked as commit 1 of PR #496. Before merging: read
+      the live values from the `lldap-cnpg-main-urls` /
+      `authelia-cnpg-main-urls` secrets into the SOPS clusterenv keys
+      `LLDAP_CNPG_PASSWORD` / `AUTHELIA_CNPG_PASSWORD` while the old
+      VM still runs — the restored cluster then accepts the app
+      credentials regardless of CNPG operator password re-apply
+      behavior (continuity, not a semantic bet)
+- [ ] **G2 — backup-writer suspend guards, one commit** (DR-skeleton
+      clobber caution, 2026-11-14): every CNPG `scheduledBackups`
+      entry suspended, every VolSync pusher `src.enabled: false`,
+      forgejo's raw ReplicationSource `spec.suspend: true` — parked
+      as commit 2 of PR #496 with a line-ending fixup commit on top;
+      settle afterwards = `git revert <fixup> <G2>` once every
+      restore is verified. Merge at window start, immediately
+      before stopping the VM; if the window slips, do not merge
+      early — production would run without fresh backups until the
+      settle commit
+- [ ] **G3 — storage facts corrected + replication guard**:
+      strawberry hosts Garage (TrueNAS app, hostpaths under
+      /mnt/strawberry/appdata/garage-bk/ — corrected in
+      DISASTER-RECOVERY.md); run the initial zfs replication
+      strawberry → chocolate-mint (recursive over the garage appdata
+      subtree) BEFORE the window, a final incremental immediately
+      before the old VM stops, and leave a periodic replication task
+      in place afterwards as the standing guard. This buys
+      pool-death cover only — the box-death / off-site gap stays
+      open and still outranks everything. [VERIFY:
+      chocolate-mint's actual replication datasets/mounts on the
+      live read]
+- [ ] **G4 — proof inventory, all green before stopping anything**:
+      nightly VolSync syncs succeeded + snapshot census per
+      `ReplicationSource.status` (operating floor) plus a restic CLI
+      listing WITH timestamps as the pre-change rollback proof; CNPG
+      backup census via `kubectl get backup.postgresql.cnpg.io -A`
+      (fully qualified; ~31 completed per database expected; grafana
+      deliberately unbacked); fresh etcd snapshot stored off-host;
+      desktop recovery kit per DR Phase 0; [VERIFY: VM disk layout —
+      system zvol name, whether Longhorn/OpenEBS data lives on the
+      same vdisk or a second one, zvol placement for the rebuilt VM;
+      both rebuilt disks land on tank-vm]
 
 ## Phase A0 — Desk-powered board checks (window start, ~30 min)
 
@@ -144,6 +198,45 @@ the pool-import and rebuild steps are rehearsed).
 - [ ] Restore PVCs via VolSync/Restic and CNPG databases from Garage
       backups (batched)
 
+Phase C window sequence (addendum 2026-11-20; **no version bumps
+inside the window** — the rebuilt cluster comes up on the
+repo-pinned Talos 1.13.10 / Kubernetes 1.36.4, exactly what the
+backups expect; platform bumps are separate, later, small windows):
+
+1. Stop the cluster VM. **Do not destroy anything** — the current
+   system zvol (whippedcream/vm-zvols/talos_systemdrive_2026-09-14)
+   is the rollback zvol and stays until Phase D passes.
+2. Create `tank-vm` on the NVMe: single device, ashift=12, no
+   redundancy (accepted risk per ADR-004 — backups plus the
+   strawberry → chocolate-mint replication cover it; this drill is
+   the proof).
+3. Recreate the VM: fresh system zvol (and data vdisk, if separate —
+   G4 VERIFY) on tank-vm; same vCPU/RAM/NIC config; GPU passthrough
+   carried as configured 2026-11-08; SPICE bind 127.0.0.1 at
+   recreation (Console access section below).
+4. Final replication sync strawberry → chocolate-mint.
+5. Bootstrap: Talos 1.13.10 pinned installer (same factory
+   schematic), apply configs, then Flux from repo manifests — which
+   now carries the G1/G2 commit state: charts install, backup
+   writers suspended, CNPG clusters restore from Garage in recovery
+   mode. Keep the one-chart-at-a-time procedure — the Flux
+   `dependsOn` restore waves (ADR-001 option 0) are still unmerged
+   (only the tuppr plans Kustomization uses `dependsOn`).
+6. Restore order (DR Phase 5 dependency order): **blocky (DNS; no
+   restore — GitOps renders it) → lldap + authelia (auth for
+   everything behind) → unifi → forgejo → Home Assistant
+   external-service → media (jellyfin, qbittorrent, sonarr, radarr,
+   prowlarr) → paperless-ngx, vaultwarden, immich, nextcloud,
+   actualserver → observability (grafana reconstructs from the
+   chart, no restore) → librespeed (throwaway, last)**. Per app:
+   release reconciles → PVC pulled via the VolSync restore mover →
+   CNPG restores complete (`kubectl get cluster.postgresql.cnpg.io`
+   healthy, app logs clean) → mark verified.
+7. Settle commits once verified: revert the G2 commit pair (batch;
+   per-app only if the day stretches), and keep `mode: recovery`
+   committed exactly like the other four apps — standing
+   seed-on-empty behavior.
+
 ## Phase D — Verification
 
 - [ ] All DISASTER-RECOVERY.md Phase 5 checklist items pass
@@ -153,6 +246,16 @@ the pool-import and rebuild steps are rehearsed).
       does not freeze the cluster
 - [ ] NVMe SMART monitoring added to Grafana (Percentage Used,
       Media and Data Integrity Errors)
+- [ ] fsync latency actually measured against the pre-swap numbers —
+      this window produces the ADR-001/ADR-004 acceptance numbers,
+      do not skip the comparison
+- [ ] Nightly backups green again on the new storage; one voluntary
+      restore spot-check post-window (cheap; keeps the certificate
+      warm)
+- [ ] Zombie zvols pruned (cluster_v3 / cluster_v2 / temporarybackups
+      per the DR skeleton caution) — only after Phase D green — so a
+      real recovery never has to disambiguate them
+- [ ] Execution report appended to this runbook: verified actuals only
 
 ## Execution report (2026-11-08 — verified actuals)
 
@@ -270,6 +373,14 @@ recorded (ADR-002 rule). Verify the bind after the swap on the host:
   the maintenance window over a port issue.
 - Rebuild stalls: the old VM zvol stays untouched until Phase D passes —
   do not destroy it early.
+- Phase C restore-window semantics (addendum 2026-11-20): before
+  first divergence (same day, pre-restore) — destroy the new zvols,
+  reattach the old system zvol, boot. After the first successful
+  restores the old zvol's etcd is stale: rollback then means
+  retry-from-backups, not revert — which is exactly what this drill
+  is testing. If two apps restore and a third will not, abort means
+  old zvol + known-good empty-gap analysis, restoring the missing
+  app from its same Garage backup on the old box. Do not fight it.
 
 ## Afterward
 
