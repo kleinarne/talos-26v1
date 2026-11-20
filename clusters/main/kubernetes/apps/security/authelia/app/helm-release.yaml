@@ -56,7 +56,7 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: true
+              enabled: false
               trigger:
                 schedule: 10 1 * * *
       configfile:
@@ -85,6 +85,8 @@ spec:
     cnpg:
       main:
         enabled: true
+        mode: recovery
+        password: ${AUTHELIA_CNPG_PASSWORD}
         cluster:
           instances: 1
           resources:
@@ -100,7 +102,9 @@ spec:
               schedule: "0 1 1 * * *"
               backupOwnerReference: self
               immediate: true
-              suspend: false
+              suspend: true
+        recovery:
+          credentials: garage
 
     redis:
       enabled: true
