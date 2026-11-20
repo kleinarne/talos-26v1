@@ -52,7 +52,7 @@ spec:
               schedule: "0 35 0 * * *"
               backupOwnerReference: self
               immediate: true
-              suspend: false
+              suspend: true
         recovery:
           credentials: garage
     persistence:
