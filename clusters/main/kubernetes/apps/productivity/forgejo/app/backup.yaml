@@ -23,7 +23,7 @@ spec:
   # the data PVC is <release>-shared-storage, NOT forgejo-shared.
   # Verified 2026-10-11: kubectl get pvc -n forgejo -> gitea-shared-storage
   sourcePVC: gitea-shared-storage
-  suspend: true  # drill guard: flip in the settle commit after the restore is verified
+  paused: true  # drill guard (VolSync uses .spec.paused, not suspend): flip in the settle commit after the restore is verified
   trigger:
     schedule: "7 1 * * *"
   restic:
