@@ -6,3 +6,4 @@ resources:
   - backup.yaml
   - helm-release.yaml
   - internal-ingress.yaml
+  - restore.yaml
