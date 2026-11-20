@@ -29,8 +29,14 @@ If these are gone, this document cannot help:
 4. The storage disks themselves (ZFS pools, confirmed on-host
    2026-10-10: boot-pool; whippedcream = 2 TB SSD mirror (upgraded from
    1 TB), hosts the Talos VM system zvol and other VM zvols; strawberry
-   = HDD mirror, holds zvol replications of whippedcream; chocolate-mint
-   = RAID-Z1 3x8 TB, Garage backing) **[VERIFY: datasets, mounts]**
+   = HDD mirror, hosts Garage (TrueNAS app; config, data, metadata and
+   snapshot storage on hostpaths under /mnt/strawberry/appdata/garage-bk/
+   — corrected 2026-11-20 from the TrueNAS UI) and holds zvol
+   replications of whippedcream; chocolate-mint = RAID-Z1 3x8 TB,
+   zfs replication target for the Garage appdata subtree
+   (strawberry → chocolate-mint; pool-death cover only)
+   **[VERIFY: chocolate-mint's actual replication datasets/mounts on
+   the G3 live read → docs/runbooks/board-swap-etcd-isolation.md]**
 5. DDNS (DOMAIN_0 in the SOPS-encrypted clusterenv) — router-side
    (UXG-Lite), survives cluster loss
 6. Off-site copy of backups — **[MISSING: currently the backup target
@@ -49,9 +55,9 @@ If these are gone, this document cannot help:
       Garage backup data)
 
 ### Phase 2 — Backup target first
-- [ ] Re-provision Garage (or equivalent S3) **[VERIFY: config source —
-      app config lives where? TrueNAS app or VM?]** backed by the HDD ZFS
-      pool
+- [ ] Re-provision the Garage TrueNAS app (config/data as hostpaths
+      under /mnt/strawberry/appdata/garage-bk/ — verified 2026-11-20
+      from the TrueNAS UI) on the strawberry pool
 - [ ] Verify buckets accessible and VolSync/CNPG backup data intact
 
 ### Phase 3 — Cluster
@@ -62,6 +68,11 @@ If these are gone, this document cannot help:
 
 ### Phase 4 — Data
 - [ ] Restore PVCs via VolSync/Restic from Garage buckets
+- [ ] Restore in the dependency order per the board-swap runbook's
+      Phase C window sequence (blocky → lldap + authelia → unifi →
+      forgejo → Home Assistant → media apps → paperless-ngx,
+      vaultwarden, immich, nextcloud, actualserver → observability →
+      librespeed last)
 - [ ] Restore CNPG databases from backups — bootstrap each Cluster in
       recovery mode against the same object store (TC values
       `cnpg.main.mode: recovery` + `recovery: { credentials: ... }`;
@@ -83,8 +94,9 @@ If these are gone, this document cannot help:
       docs/operating-floor.md, "Cluster-state verification").
 
 ### Phase 5 — Verification checklist (per service)
-- [ ] Blocky DNS (LAN hostname resolution — restores early or other
-      services' hostnames fail) **[VERIFY: dependency order]**
+- [ ] Blocky DNS (LAN hostname resolution — restores first or other
+      services' hostnames fail; concrete order: Phase C window
+      sequence in docs/runbooks/board-swap-etcd-isolation.md)
 - [ ] Unifi controller
 - [ ] lldap + authelia (auth dependency for other services)
 - [ ] Home Assistant (E3DC solar)
@@ -106,7 +118,10 @@ If these are gone, this document cannot help:
   data too. Add an encrypted off-site copy (friend's box or object
   storage) — this outranks any documentation concern.
 - **Rehearsal never executed:** this document is theory until a rehearsal
-  recovery has been performed and written up.
+  recovery has been performed and written up. The Phase C/D execution
+  addendum (2026-11-20, docs/runbooks/board-swap-etcd-isolation.md)
+  makes the NVMe rebuild drill that rehearsal; this entry closes with
+  the Phase D report.
 - **WireGuard clients** have a known DNS-update issue after reconnect —
   do not lose remote access during recovery expecting WireGuard DNS to
   "just work".
@@ -126,6 +141,11 @@ If these are gone, this document cannot help:
   sets `cnpg.main.mode: recovery`, so a rebuild bootstraps both clusters
   empty). Restore-path values plus backup-writer suspend guards are
   gated G1 work in the PKM Cluster Disaster Recovery project.
+  Status 2026-11-20: values and guards parked as talos-26v1 draft
+  PR #496 (G1 restore paths for both apps, G2 fleet-wide writer
+  suspends, plus a line-ending fixup); merge at the Phase C window
+  open; these gap entries close by reference to the board-swap
+  Phase D execution report.
 - **CNPG restores never exercised:** backups are proven present and
   coherent (2026-10-19 census), but a recovery-bootstrap drill has never
   been run. Until it has, Phase 4 CNPG restore is theory, consistent
