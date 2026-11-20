@@ -47,7 +47,7 @@ spec:
             type: restic
             credentials: garage
             dest:
-              enabled: false
+              enabled: true
             src:
               enabled: false
               trigger:
