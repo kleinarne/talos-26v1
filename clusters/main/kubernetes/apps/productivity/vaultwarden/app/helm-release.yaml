@@ -70,7 +70,7 @@ spec:
               schedule: "0 25 0 * * *"
               backupOwnerReference: self
               immediate: true
-              suspend: true
+              suspend: false
         recovery:
           credentials: garage
     persistence:
@@ -82,7 +82,7 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: false
+              enabled: true
               trigger:
                 schedule: 27 0 * * *
     ingress:
