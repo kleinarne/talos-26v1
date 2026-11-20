@@ -7,6 +7,16 @@ on:
     branches: ["**"]
   pull_request:
 
+# gitleaks-action@v2 lists PR commits (pulls/N/commits) on pull_request
+# events to pick its scan range; the token needs pull-requests:read for
+# that, which the repo-default restricted permissions do not grant
+# (403 "Resource not accessible by integration", failing run 44733074199
+# on PR #496 head 30112a5, 2026-11-20). Keep the repo default
+# restrictive; grant per-workflow instead.
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   gitleaks:
     runs-on: ubuntu-latest
