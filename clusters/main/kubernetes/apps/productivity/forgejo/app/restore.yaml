@@ -22,9 +22,6 @@ spec:
     destinationPVC: gitea-shared-storage
     cacheCapacity: 1Gi
     cacheStorageClassName: longhorn
-    # Clear any stale restic lock from the old cluster's shutdown; no-op
-    # if the repository is clean.
-    unlock: "2026-11-20T20:30:00Z"
     # gitea rootless runs as uid 1000; match the source mover context.
     moverSecurityContext:
       runAsUser: 1000
