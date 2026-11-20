@@ -94,7 +94,7 @@ spec:
               schedule: "0 46 0 * * *"
               backupOwnerReference: self
               immediate: true
-              suspend: true
+              suspend: false
         recovery:
           credentials: garage
     persistence:
@@ -106,7 +106,7 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: false
+              enabled: true
               trigger:
                 schedule: 48 0 * * *
       media:
@@ -120,7 +120,7 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: false
+              enabled: true
               trigger:
                 schedule: 50 0 * * *
       consume:
