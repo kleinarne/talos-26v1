@@ -1,0 +1,32 @@
+---
+# TEMPORARY: one-shot restic restore of gitea-shared-storage from Garage S3.
+# Drill 2026-11-20: forgejo is load-bearing (PKM custody masters) and its
+# sqlite DB lives on this PVC, so this restore recovers the full instance.
+# DELETE this file in the settle commit together with flipping the
+# ReplicationSource paused flag back to false, and only after the restored
+# data has been verified in the UI.
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationDestination
+metadata:
+  name: forgejo-restore
+  namespace: forgejo
+spec:
+  # Single manual run; retrigger by changing the string below.
+  trigger:
+    manual: forgejo-restore-20261120
+  restic:
+    # Reuses the backup credentials Secret from backup.yaml verbatim.
+    repository: forgejo-backup-restic
+    # Restore directly into the existing (currently empty) data PVC.
+    copyMethod: Direct
+    destinationPVC: gitea-shared-storage
+    cacheCapacity: 1Gi
+    cacheStorageClassName: longhorn
+    # Clear any stale restic lock from the old cluster's shutdown; no-op
+    # if the repository is clean.
+    unlock: "2026-11-20T20:30:00Z"
+    # gitea rootless runs as uid 1000; match the source mover context.
+    moverSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
