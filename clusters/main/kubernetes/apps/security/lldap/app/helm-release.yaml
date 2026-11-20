@@ -79,6 +79,8 @@ spec:
     cnpg:
       main:
         enabled: true
+        mode: recovery
+        password: ${LLDAP_CNPG_PASSWORD}
         cluster:
           instances: 1
           resources:
@@ -95,6 +97,8 @@ spec:
               backupOwnerReference: self
               immediate: true
               suspend: false
+        recovery:
+          credentials: garage
     credentials:
       garage:
         type: s3
