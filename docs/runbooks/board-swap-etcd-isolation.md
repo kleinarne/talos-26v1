@@ -310,10 +310,12 @@ not the migration.
 
 ## Execution report (2026-11-20/21 — Phase C drill; verified actuals)
 
-Basis: the commit/PR record of this repo (#496–#503) and live
+Basis: the commit/PR record of this repo (#496–#503), live
 cluster census output read by the operator on 2026-11-21 (operating
-floor verification rules). Only what that record supports is claimed
-here.
+floor verification rules), and operator-confirmed storage facts
+from the same day's session (garage relocation, G3 window-time
+replication, first salpica replication run). Only what those sources
+support is claimed here.
 
 **Drill executed; every restore verified; the backup write path
 confirmed the first night after the rebuild.**
@@ -359,10 +361,32 @@ Phase D still owes (operator-confirmed open as of 2026-11-21):
 - [ ] NVMe SMART monitoring in Grafana
 - [ ] Zombie zvol prune — cluster_v3 / cluster_v2 / temporarybackups
       confirmed still present 2026-11-21
-- [ ] G3 standing replication guard: not in place; strawberry
-      retirement planning (2026-11-21) supersedes the G3 design —
-      pool-death cover must be reworked before this runbook closes,
-      and the off-site gap remains open regardless
+- [ ] Standing replication guard (G3, corrected 2026-11-21): the
+      window-time cover executed as designed — one-time garage-dataset
+      replication to chocolate-mint before the VM shutdown
+      (operator-confirmed; [VERIFY: chocolate-mint replication
+      datasets/mounts on the live read] stays). The periodic
+      strawberry → chocolate-mint task was never placed and is
+      obsolete: Garage moved to whippedcream/encrypted/appdata/garage
+      (2026-11-20, before the backup wave — the verified census ran
+      against the new location), and strawberry retirement is in
+      progress (SMR mirror member). A scheduled off-site
+      replication to salpica ran for the first time the night of
+      2026-11-20/21 — a cover class G3's design could not provide.
+      [VERIFY: task scope, schedule, raw/encrypted sends — the
+      snapshot currently fires BEFORE the VolSync/CNPG wave
+      (00:01–01:11 UTC), misaligning the off-site copy by a backup
+      generation; align it after the wave. Retain the frozen
+      chocolate-mint replica until salpica proves consecutive green
+      cycles, then prune it in the strawberry-retirement cleanup —
+      the off-site gap is closed only when proven, not when first
+      run]
+- [ ] whippedcream co-location decision: the backup plane now
+      shares the pool that hosts the VM zvols — one pool death takes
+      cluster state and all backups together, making the open
+      VM-placement verification above load-bearing for the ADR-004
+      etcd-fsync isolation goal. Record a deliberate decision (ADR or
+      runbook line) once placement is confirmed
 
 ## Reference: current VM config (midclt vm.query, 2026-10-10)
 
