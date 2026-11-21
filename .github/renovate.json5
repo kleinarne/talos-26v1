@@ -1,83 +1,98 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // ── Upstream preset ─────────────────────────────────────────────────────────
+  // Until 2026-11-18 this repo extended
+  // github>trueforge-org/truecharts//.github/renovate/main.json5. TrueCharts removed
+  // that tree that day (truecharts commit 4968334, "moved to renovate repo"); the
+  // presets now live in the dedicated trueforge-org/renovate-config repo, where the
+  // old main.json5 is now default.json. Renovate resolves a repo named
+  // renovate-config automatically as `github>trueforge-org/renovate-config`.
+  // Issue #494 was Renovate's dead-reference alert.
+  //
+  // Behavior inherited from that preset (verified 2026-11-19):
+  //  - minor/patch/digest updates automerge globally
+  //    (.github/renovate/updates/{minor,patch,digest}.json5; global automerge
+  //    since 2024-10, predating this repo)
+  //  - majors stay manual and require dependency-dashboard approval
+  //    (.github/renovate/updates/major.json5); docker majors re-enabled via
+  //    docker:enableMajor
+  //  - kubelet/installer automerge is blocked upstream, their majors need approval
+  //    (.github/renovate/special/customTalosClustertool.json5)
+  //  - PR labels: type/*, renovate/*, app/{{parentDir}}
+  //    (.github/renovate/basics/labels.json5). The local type/* label copies and the
+  //    old ignorePresets(labels) were dropped in this change: they were a hand-copied
+  //    subset of exactly this preset's labels.
+  //  - flux manager patterns (kinds/flux.json5) are used as-is: this repo follows
+  //    the standardized layout. All tracked flux references live in on-pattern
+  //    files (app/helm-release.yaml and app/helmrelease.yaml, both matched by
+  //    the helm-?releases? pattern; repositories/oci/*.yaml). flux-system/flux/
+  //    flux.yaml references its OCIRepository by name only and tracks nothing.
+  //    The former broad local flux.fileMatch covered nothing extra (and no .j2
+  //    files exist anywhere) - it was a vestige of the pre-rework config and was
+  //    removed.
   "extends": [
     "config:recommended",
-    "github>trueforge-org/truecharts//.github/renovate/main.json5"
+    "github>trueforge-org/renovate-config"
   ],
+
+  // quickMerge (.github/renovate/special/quickMerge.json5) automerges GitHub-Actions
+  // updates straight to the branch: minimumReleaseAge 1 minute and ignoreTests true
+  // for actions/, docker/, renovatebot/, sigstore/, anchore/. Unreviewed changes must
+  // not land on main here, so the preset is ignored. Re-enable deliberately if that
+  // policy ever changes.
   "ignorePresets": [
-    "github>trueforge-org/truecharts//.github/renovate/basics/labels.json5"
+    "github>trueforge-org/renovate-config//.github/renovate/special/quickMerge.json5"
   ],
+
+  // Assignee me so Renovate PRs surface in "My Work" with notifications instead of
+  // needing a repo dive; reviewing them is the repo owner's responsibility.
   "assignees": ["kleinarne"],
+
+  // The cluster lives in Europe/Berlin: timezone-dependent logic must evaluate in
+  // local time, not UTC, so DST shifts never silently move schedule windows.
   "timezone": "Europe/Berlin",
-  "flux": {
-    "fileMatch": ["/\\.yaml(?:\\.j2)?$/"]
-  },
+
   "packageRules": [
     {
-      "description": ["Pin kubelet to the 1.36.x line until the coordinated Talos 1.14 + k8s 1.37 upgrade (rationale: PR #12 close comment)."],
+      // History: the former "Automerge minor/patch updates, but exclude
+      // infrastructure" rules used negative-only matchPackageNames lists. Those only
+      // scope the rules that GRANT automerge; the "excluded" infra packages simply
+      // fell through to the preset's global minor/patch automerge, so infra was never
+      // actually excluded. Evidence: PR #82 (longhorn minor 1.12 -> 1.13) and PR #15
+      // (cilium minor 1.19 -> 1.20) both automerged despite the exclusion. This
+      // block enforces the infra-manual policy explicitly, mirroring upstream's
+      // customTalosClustertool approach for kubelet/installer. Same-version digest
+      // updates stay automerged on purpose: low risk, high review noise.
+      "description": ["Infrastructure image updates (minor/patch) stay manual."],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "/siderolabs/",
+        "/flux-operator/",
+        "/flux-instance/",
+        "/longhorn/",
+        "/cilium/"
+      ],
+      "automerge": false
+    },
+    {
+      // Full rationale: PR #162. In brief: Talos 1.13 caps supported Kubernetes at
+      // 1.36, version-skew policy forbids a newer kubelet than the API server, and
+      // clustertool does not support 1.37 yet. Lift only together with the
+      // coordinated Talos 1.14 + k8s 1.37 upgrade.
+      // Note: the Talos installer (ghcr.io/siderolabs/installer) is deliberately NOT
+      // pinned: within-line Talos patches are the security updates we want flowing
+      // (manual under the infra block above), majors are gated by dashboard approval
+      // upstream. The factory schematic install image is not Renovate-tracked and is
+      // hand-synced with talosVersion (see talconfig.yaml).
+      "description": ["Pin kubelet to the 1.36.x line until the coordinated Talos 1.14 + k8s 1.37 upgrade."],
       "matchPackageNames": ["ghcr.io/siderolabs/kubelet"],
       "allowedVersions": ["1.36.x"]
     },
     {
-      "description": ["Keep major updates manual, regardless of package."],
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["type/major"],
-      "automerge": false
-    },
-    {
-      "description": ["Label minor updates like TrueCharts, without broad automerge."],
-      "matchUpdateTypes": ["minor"],
-      "addLabels": ["type/minor"]
-    },
-    {
-      "description": ["Label patch updates like TrueCharts, without broad automerge."],
-      "matchUpdateTypes": ["patch"],
-      "addLabels": ["type/patch"]
-    },
-    {
-      "description": ["Label digest updates like TrueCharts, without broad automerge."],
-      "matchUpdateTypes": ["digest"],
-      "addLabels": ["type/digest"]
-    },
-    {
-      "description": ["Label Helm updates like TrueCharts."],
-      "matchManagers": ["helmv3"],
-      "addLabels": ["renovate/helm"]
-    },
-    {
-      "description": ["Automerge minor updates, but exclude infrastructure."],
-      "matchUpdateTypes": ["minor"],
-      "matchPackageNames": [
-        "!/siderolabs/",
-        "!/flux-operator/",
-        "!/flux-instance/",
-        "!/longhorn/",
-        "!/cilium/"
-      ],
-      "automerge": true,
-      "addLabels": ["automerge"]
-    },
-    {
-      "description": ["Automerge patch updates, but exclude infrastructure."],
-      "matchUpdateTypes": ["patch"],
-      "matchPackageNames": [
-        "!/siderolabs/",
-        "!/flux-operator/",
-        "!/flux-instance/"
-      ],
-      "automerge": true,
-      "addLabels": ["automerge"]
-    },
-    {
-  "description": ["Merge ingress-nginx updates only at night: upgrade blips land in the 23:00–06:00 window."],
-  "matchFileNames": [
-    "clusters/main/kubernetes/networking/nginx-internal/**",
-    "clusters/main/kubernetes/networking/nginx-external/**"
-  ],
-  "schedule": ["after 11pm and before 6am"]
-    }
-    ,
-    {
+      // Full rationale: PR #331 ("keep broker cloudflared image updates manual"). In
+      // brief: cloudflared tags are date-versioned (2026.10.7) and parse as semver
+      // major.minor.patch, so the majors-stay-manual path never fires and every
+      // update would otherwise automerge under the global minor/patch rules. The
+      // broker WAN connector (mcp.arneklein.net) is a manual boundary event.
       "description": ["Broker WAN connector (mcp.arneklein.net): image changes are manual boundary events."],
       "matchPackageNames": ["cloudflare/cloudflared"],
       "matchFileNames": ["clusters/main/kubernetes/apps/ai/broker/**"],
