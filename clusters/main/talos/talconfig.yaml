@@ -46,7 +46,7 @@ nodes:
       - |-
         machine:
           install:
-            image: factory.talos.dev/metal-installer/82866c01b2842b490c27a6f1a4996aae05f096c83db40ecda166b03da9deae46:v1.13.10
+            image: factory.talos.dev/metal-installer/82866c01b2842b490c27a6f1a4996aae05f096c83db40ecda166b03da9deae46:v1.13.12
           network:
             extraHostEntries:
               - ip: ${NGINX_EXTERNAL_IP}
