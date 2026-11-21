@@ -85,7 +85,7 @@
       // hand-synced with talosVersion (see talconfig.yaml).
       "description": ["Pin kubelet to the 1.36.x line until the coordinated Talos 1.14 + k8s 1.37 upgrade."],
       "matchPackageNames": ["ghcr.io/siderolabs/kubelet"],
-      "allowedVersions": ["1.36.x"]
+      "allowedVersions": "1.36.x"
     },
     {
       // Full rationale: PR #331 ("keep broker cloudflared image updates manual"). In
