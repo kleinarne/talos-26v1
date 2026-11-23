@@ -33,6 +33,14 @@ spec:
     TZ: Europe/Berlin
     global:
       stopAll: false
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              resources:
+                limits:
+                  memory: 4Gi
     cnpg:
       main:
         mode: recovery
