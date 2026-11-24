@@ -85,7 +85,7 @@ operator:
 orchestrator:
     image:
         repository: ghcr.io/open-webui/terminals
-        tag: latest@sha256:65acfd6c1b5da5c685c6d32608b8407f5b193eaa0e796d0ed57a1e15c6d8ac1e
+        tag: latest@sha256:dfc2ab8d95be8bfe545bd1e643bd3124fd1a7c9df37769f0f7302b0fa0d22a87
         pullPolicy: IfNotPresent
     replicaCount: 1
     service:
