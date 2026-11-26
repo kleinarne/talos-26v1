@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: paperless-ngx
-      version: 18.6.3
+      version: 19.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -38,10 +38,6 @@ spec:
         memory: 1Gi
       limits:
         memory: 3Gi
-    redis:
-      persistence:
-        data:
-          size: 1Gi
     workload:
       main:
         podSpec:
@@ -79,28 +75,39 @@ spec:
                 # with an API token / native login; ingest path = NFS consume
                 # dir, unaffected.
                 PAPERLESS_ENABLE_HTTP_REMOTE_USER: "true"
-    cnpg:
-      main:
-        mode: recovery
-        password: ${PAPERLESS_CNPG_PASSWORD}
-        cluster:
-          instances: 1
-          resources:
-            requests:
-              memory: 128Mi
-            limits:
-              memory: 512Mi
-        backups:
-          enabled: true
-          credentials: garage
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 46 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          credentials: garage
+    dependencies:
+      valkey:
+        enabled: true
+        persistence:
+          data:
+            size: 1Gi
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          password: ${PAPERLESS_CNPG_PASSWORD}
+        operator:
+          pgVersion: 16
+          mode: recovery
+          cluster:
+            instances: 1
+            resources:
+              requests:
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+          recovery:
+            method: object_store
+            credentials: garage
+          backups:
+            enabled: true
+            credentials: garage
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 46 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
     persistence:
       data:
         volsync:
