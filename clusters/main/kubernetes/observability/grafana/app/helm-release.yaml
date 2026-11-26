@@ -47,7 +47,6 @@ spec:
         enabled: true
         mode: operator
         operator:
-          pgVersion: 16
           cluster:
             instances: 1
             resources:
