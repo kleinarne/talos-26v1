@@ -83,7 +83,6 @@ spec:
         depconfig:
           password: ${LLDAP_CNPG_PASSWORD}
         operator:
-          pgVersion: 16
           mode: recovery
           cluster:
             instances: 1
