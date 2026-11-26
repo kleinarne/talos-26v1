@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: blocky
-      version: 23.0.0
+      version: 24.5.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -94,3 +94,10 @@ spec:
     cnpg:
       main:
         enabled: false
+
+    # valkey 3.1.8 subchart (new at 24.x): size the new redis data PVC
+    # 1Gi on the paperless/immich measured precedent (cache/session store, MB working set)
+    redis:
+      persistence:
+        data:
+          size: 1Gi
