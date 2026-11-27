@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: nextcloud
-      version: 49.2.15
+      version: 50.0.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -46,28 +46,39 @@ spec:
           - de_DE
           - en_GB
           - en_US
-    cnpg:
-      main:
-        mode: recovery
-        password: ${NEXTCLOUD_CNPG_PASSWORD}
-        cluster:
-          instances: 1
-          resources:
-            requests:
-              memory: 250Mi
-            limits:
-              memory: 1Gi
-        backups:
-          enabled: true
-          credentials: garage
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 38 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          credentials: garage
+    dependencies:
+      valkey:
+        enabled: true
+        persistence:
+          data:
+            size: 8Gi
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          password: ${NEXTCLOUD_CNPG_PASSWORD}
+        operator:
+          pgVersion: 16
+          mode: recovery
+          cluster:
+            instances: 1
+            resources:
+              requests:
+                memory: 250Mi
+              limits:
+                memory: 1Gi
+          recovery:
+            method: object_store
+            credentials: garage
+          backups:
+            enabled: true
+            credentials: garage
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 38 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
     persistence:
       config:
         volsync:
