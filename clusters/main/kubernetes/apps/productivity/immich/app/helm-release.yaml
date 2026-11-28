@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: immich
-      version: 35.7.12
+      version: 36.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -41,32 +41,39 @@ spec:
               resources:
                 limits:
                   memory: 4Gi
-    cnpg:
-      main:
-        mode: recovery
-        password: ${IMMICH_CNPG_PASSWORD}
-        cluster:
-          instances: 1
-          resources:
-            requests:
-              memory: 300Mi
-            limits:
-              memory: 1Gi
-        backups:
-          enabled: true
-          credentials: garage
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 35 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          credentials: garage
-    redis:
-      persistence:
-        data:
-          size: 2Gi
+    dependencies:
+      valkey:
+        enabled: true
+        persistence:
+          data:
+            size: 2Gi
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          password: ${IMMICH_CNPG_PASSWORD}
+        operator:
+          pgVersion: 16
+          mode: recovery
+          cluster:
+            instances: 1
+            resources:
+              requests:
+                memory: 300Mi
+              limits:
+                memory: 1Gi
+          recovery:
+            method: object_store
+            credentials: garage
+          backups:
+            enabled: true
+            credentials: garage
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 35 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
     persistence:
       library:
         type: nfs
