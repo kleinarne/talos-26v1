@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: envoy-gateway
+  namespace: envoy-gateway-system
+spec:
+  interval: 15m
+  chart:
+    spec:
+      # Envoy Gateway v1.10.0. Chart default installs the Gateway API CRDs
+      # (experimental channel) and the Envoy Gateway CRDs (crds.enabled=true).
+      # Helm never upgrades CRDs bundled in crds/: apply new CRDs before bumping
+      # this version, see https://gateway.envoyproxy.io/docs/install/install-helm/
+      chart: gateway-helm
+      version: v1.10.0
+      sourceRef:
+        kind: HelmRepository
+        name: envoyproxy
+        namespace: flux-system
+      interval: 15m
+  timeout: 20m
+  maxHistory: 3
+  driftDetection:
+    mode: warn
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false

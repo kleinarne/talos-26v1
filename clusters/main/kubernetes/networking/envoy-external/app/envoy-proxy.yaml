@@ -1,0 +1,22 @@
+---
+# Per-Gateway EnvoyProxy (Gateway-level parametersRef): the MetalLB VIP and
+# replica count differ between the external and internal gateways, so this
+# cannot ride on the GatewayClass (which would apply to all its Gateways).
+# The referenced EnvoyProxy must live in the same namespace as the Gateway.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: envoy-external
+  namespace: envoy-external
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: LoadBalancer
+        externalTrafficPolicy: Local
+        annotations:
+          metallb.io/ip-allocated-from-pool: main
+          metallb.io/loadBalancerIPs: ${ENVOY_EXTERNAL_IP}
+      envoyDeployment:
+        replicas: 2

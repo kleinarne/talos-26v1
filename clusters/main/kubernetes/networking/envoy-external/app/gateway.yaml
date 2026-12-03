@@ -1,0 +1,42 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-external
+  namespace: envoy-external
+spec:
+  gatewayClassName: eg
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: envoy-external
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.${DOMAIN_0}"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: certificate-issuer-domain-0-wildcard
+      allowedRoutes:
+        namespaces:
+          from: All
+    # TCP stream proxying through the external LB IP, same job the nginx
+    # tcp map did ("22": forgejo/forgejo-ssh:22). The TCPRoute lives with the
+    # app and is attached during the forgejo migration; until then nginx
+    # keeps serving port 22 on its own VIP.
+    - name: ssh
+      protocol: TCP
+      port: 22
+      allowedRoutes:
+        namespaces:
+          from: All
