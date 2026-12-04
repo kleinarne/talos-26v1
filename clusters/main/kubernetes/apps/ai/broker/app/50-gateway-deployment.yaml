@@ -18,6 +18,17 @@
 # image is pushed to the registry (the v0.2.0 ordering rule: never let
 # a rollout chase a missing tag).
 #
+# v0.2.0 bump (2026-12-04): same lineage, one delta - the venv's Python
+# MCP stack upgraded to fastmcp 4.x (mcp 2.x era), so the gateway's
+# Python child (the park glue, 42, via its dual-era import) answers
+# server/discover per the 2026-07-28 spec. agentgateway binary
+# unchanged at v1.7.0; the Rust read child unchanged (rmcp 3.x is
+# already new-era). mcpo is REMOVED from this image's venv: the
+# gateway pod never runs it, and its mcp<2 pin conflicts with
+# fastmcp 4. The broker Deployment (mcpo, the Open WebUI path) stays
+# on broker-mcp:v0.2.0 untouched. Ordering rule unchanged: merge
+# ONLY after broker-gateway:v0.2.0 is pushed to the registry.
+#
 # Mounts mirror the broker pod exactly:
 # - /vault RO subPath vault: the READ tool server serves the synced
 #   mirror; edit tools fail closed at the filesystem.
@@ -109,7 +120,7 @@ spec:
         - name: forgejo-registry-pull
       containers:
         - name: gateway
-          image: git.arneklein.net/kleinar/broker-gateway:v0.1.0
+          image: git.arneklein.net/kleinar/broker-gateway:v0.2.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
