@@ -155,12 +155,17 @@ spec:
             periodSeconds: 30
             failureThreshold: 3
           resources:
+            # 2026-12-04: limits doubled (500m/512Mi -> 1 cpu/1Gi).
+            # Two OOM container kills during connector bootstraps: the
+            # per-session child pair (glue + vault read) plus the
+            # platform's concurrent bootstrap sessions breached 512Mi
+            # mid-request (exit 137, lost request lines, platform 502s).
             requests:
               cpu: 50m
               memory: 128Mi
             limits:
-              cpu: 500m
-              memory: 512Mi
+              cpu: 1
+              memory: 1Gi
           volumeMounts:
             - name: vault
               mountPath: /vault
