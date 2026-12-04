@@ -87,7 +87,16 @@ data:
     from datetime import datetime, timezone
     from pathlib import PurePosixPath
 
-    from mcp.server.fastmcp import FastMCP
+    # Dual-era import (2026-12-04): broker-gateway:v0.2.0 ships fastmcp 4.x
+    # (mcp 2.x era - its Python child answers server/discover per the
+    # 2026-07-28 spec); the broker image's venv stays on mcp 1.x (mcpo pins
+    # mcp<2 and shares it). This ConfigMap is mounted by BOTH pods, so the
+    # script imports fastmcp when present and falls back to the SDK-bundled
+    # path - the pattern the official SDK migration guide blesses.
+    try:
+        from fastmcp import FastMCP
+    except ImportError:
+        from mcp.server.fastmcp import FastMCP
     from pydantic import BaseModel, Field
 
     STAGING = os.environ.get("STAGING_DIR", "/staging")
