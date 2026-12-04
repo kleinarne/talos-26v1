@@ -11,15 +11,6 @@ spec:
     kind: OCIRepository
     name: envoy-gateway
     namespace: flux-system
-  install:
-    createNamespace: true
-    crds: CreateReplace
-    remediation:
-      retries: 3
-  upgrade:
-    crds: CreateReplace
-    remediation:
-      retries: 3
   values:
     global:
       imageRegistry: mirror.gcr.io
