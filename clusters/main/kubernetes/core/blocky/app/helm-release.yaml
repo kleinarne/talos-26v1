@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: blocky
-      version: 24.5.1
+      version: 25.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -66,7 +66,7 @@ spec:
       domains:
       - domain: "${DOMAIN_0}"
         # -- Optional configuration option for DNS01 challenge that will redirect all acme
-        # challenge requests to external cloud domain (e.g. managed by cert-manager)
+        # challenge requests to external cloud domain (e.g. managed by cloudflare)
         # See: https://cert-manager.io/docs/configuration/acme/dns01/
         dnsChallenge:
           enabled: false
@@ -91,13 +91,13 @@ spec:
       datasource:
         enabled: false
 
-    cnpg:
-      main:
+    # common-2026 dependency block: postgresql explicitly off (blocky is database-free;
+    # the 25.x chart default flipped it to enabled), valkey cache carried at 1Gi
+    dependencies:
+      postgresql:
         enabled: false
-
-    # valkey 3.1.8 subchart (new at 24.x): size the new redis data PVC
-    # 1Gi on the paperless/immich measured precedent (cache/session store, MB working set)
-    redis:
-      persistence:
-        data:
-          size: 1Gi
+      valkey:
+        enabled: true
+        persistence:
+          data:
+            size: 1Gi
