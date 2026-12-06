@@ -91,6 +91,13 @@ spec:
       datasource:
         enabled: false
 
+    # 25.x moved the grafana datasource to a secret (chart default enabled) whose template
+    # dereferences the postgres depconfig creds - a fatal render with postgresql disabled.
+    # The datasource is unused (dashboards off); disabled explicitly.
+    secret:
+      datasource:
+        enabled: false
+
     # common-2026 dependency block: postgresql explicitly off (blocky is database-free;
     # the 25.x chart default flipped it to enabled), valkey cache carried at 1Gi
     dependencies:
