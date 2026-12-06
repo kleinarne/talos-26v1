@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: authelia
-      version: 34.2.6
+      version: 35.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -82,35 +82,39 @@ spec:
             certificateIssuer: domain-0-le-prod
             enabled: true
 
-    cnpg:
-      main:
+    dependencies:
+      postgresql:
         enabled: true
-        mode: recovery
-        password: ${AUTHELIA_CNPG_PASSWORD}
-        cluster:
-          instances: 1
-          resources:
-            requests:
-              memory: 128Mi
-            limits:
-              memory: 512Mi
-        backups:
-          enabled: true
-          credentials: garage
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 1 1 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          credentials: garage
-
-    redis:
-      enabled: true
-      persistence:
-        data:
-          size: 1Gi
+        mode: operator
+        depconfig:
+          password: ${AUTHELIA_CNPG_PASSWORD}
+        operator:
+          pgVersion: 16
+          mode: recovery
+          cluster:
+            instances: 1
+            resources:
+              requests:
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+          recovery:
+            method: object_store
+            credentials: garage
+          backups:
+            enabled: true
+            credentials: garage
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 1 1 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
+      valkey:
+        enabled: true
+        persistence:
+          data:
+            size: 1Gi
 
     credentials:
       garage:
