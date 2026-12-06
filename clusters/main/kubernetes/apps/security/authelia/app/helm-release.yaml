@@ -89,7 +89,6 @@ spec:
         depconfig:
           password: ${AUTHELIA_CNPG_PASSWORD}
         operator:
-          pgVersion: 16
           mode: recovery
           cluster:
             instances: 1
