@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: vaultwarden
-      version: 31.1.4
+      version: 32.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -51,28 +51,35 @@ spec:
         enabled: true
         installationId: ${VAULTWARDEN_PUSHID}
         installationKey: ${VAULTWARDEN_PUSHKEY}
-    cnpg:
-      main:
-        mode: recovery
-        password: ${VAULTWARDEN_CNPG_PASSWORD}
-        cluster:
-          instances: 1
-          resources:
-            requests:
-              memory: 128Mi
-            limits:
-              memory: 512Mi
-        backups:
-          enabled: true
-          credentials: garage
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 25 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          credentials: garage
+    dependencies:
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          password: ${VAULTWARDEN_CNPG_PASSWORD}
+        operator:
+          pgVersion: 16
+          mode: recovery
+          cluster:
+            instances: 1
+            resources:
+              requests:
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+          recovery:
+            method: object_store
+            credentials: garage
+          backups:
+            enabled: true
+            credentials: garage
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 25 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
+
     persistence:
       data:
         volsync:
