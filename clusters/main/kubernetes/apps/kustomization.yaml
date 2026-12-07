@@ -5,6 +5,5 @@ resources:
   - external-services
   - infrastructure
   - security
-  - testing
   - media
   - ai
