@@ -95,7 +95,7 @@ orchestrator:
     # -- Backend type: kubernetes-operator, kubernetes, docker, local, static
     backend: kubernetes-operator
     # -- Default image for spawned terminal pods
-    terminalImage: ghcr.io/open-webui/open-terminal:latest@sha256:53752bb07a52ec6045ffeb105e050b73fbc0afaebf50e544333d2dd1e5aaca26
+    terminalImage: ghcr.io/open-webui/open-terminal:latest@sha256:7573ee1240e3d175b768beeb5d93cd9448e55a3533739a3f12777d32e7b23fd3
     # -- Pull policy for the terminal image inside spawned pods
     terminalImagePullPolicy: IfNotPresent
     # -- Idle timeout in minutes for spawned terminal pods (0 = disabled)
