@@ -180,7 +180,7 @@ image:
     repository: ghcr.io/open-webui/open-webui
     # -- Open WebUI image tag (Open WebUI image tags can be found here: https://github.com/open-webui/open-webui)
     # @section -- Image configuration
-    tag: '@sha256:ff7f7cbb4545aacec2c22d085b2bc406b299c119bd98747421124a1a6c03795f'
+    tag: '@sha256:e395a16445712837b23b3ac3a23b9c02040a06b0db9fb6a5b95e68893ee5ee6c'
     # -- Open WebUI image pull policy
     # @section -- Image configuration
     pullPolicy: IfNotPresent
