@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 6ca70e1bc83c2e061c1103cc058d4662e8cde0ba)
 ---
 # Restic repository credentials for the Forgejo PVC backup
 apiVersion: v1
@@ -24,7 +25,7 @@ spec:
   # Verified 2026-10-11: kubectl get pvc -n forgejo -> gitea-shared-storage
   sourcePVC: gitea-shared-storage
   trigger:
-    schedule: "7 1 * * *"
+    schedule: "21 0 * * *"
   restic:
     copyMethod: Snapshot
     repository: forgejo-backup-restic

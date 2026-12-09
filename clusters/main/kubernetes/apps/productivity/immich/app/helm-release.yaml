@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 63050bfa6fe014bc94d466a0bfa89f7baee76fb6)
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -69,7 +70,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 35 0 * * *"
+                schedule: "0 20 0 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false

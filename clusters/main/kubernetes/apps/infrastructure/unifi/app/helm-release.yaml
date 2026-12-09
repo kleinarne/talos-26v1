@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 50e76a38105c242423d403345515e046c12b3c68)
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -51,7 +52,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 32 0 * * *
+                schedule: 7 0 * * *
     service:
       comm:
         type: LoadBalancer

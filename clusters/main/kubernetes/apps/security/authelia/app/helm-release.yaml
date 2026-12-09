@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: bdca897aa3c2a27cd2dae6bff058a5d1586f69b6)
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -58,7 +59,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 10 1 * * *
+                schedule: 12 0 * * *
       configfile:
         enabled: true
         type: configmap
@@ -105,7 +106,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 1 1 * * *"
+                schedule: "0 13 0 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false

@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: cf2018dfbfdc4fe7bdc54c21570f4a95adb5f4c6)
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -74,7 +75,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 38 0 * * *"
+                schedule: "0 16 0 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false
@@ -89,7 +90,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 41 0 * * *
+                schedule: 14 0 * * *
       data:
         type: nfs
         server: ${TRUENAS_IP}
@@ -104,7 +105,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 43 0 * * *
+                schedule: 15 0 * * *
     ingress:
       main:
         enabled: true
