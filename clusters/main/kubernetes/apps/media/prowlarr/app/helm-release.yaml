@@ -44,7 +44,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 9 0 * * *
+                schedule: 1 0 * * *
     ingress:
       main:
         enabled: true

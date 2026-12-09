@@ -24,7 +24,7 @@ spec:
   # Verified 2026-10-11: kubectl get pvc -n forgejo -> gitea-shared-storage
   sourcePVC: gitea-shared-storage
   trigger:
-    schedule: "7 1 * * *"
+    schedule: "21 0 * * *"
   restic:
     copyMethod: Snapshot
     repository: forgejo-backup-restic

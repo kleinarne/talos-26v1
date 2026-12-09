@@ -62,7 +62,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 55 0 * * *
+                schedule: 10 0 * * *
     ingress:
       main:
         enabled: true
@@ -99,7 +99,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 58 0 * * *"
+                schedule: "0 11 0 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false
