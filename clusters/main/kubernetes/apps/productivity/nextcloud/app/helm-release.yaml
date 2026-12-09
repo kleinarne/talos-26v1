@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: cf2018dfbfdc4fe7bdc54c21570f4a95adb5f4c6)
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease

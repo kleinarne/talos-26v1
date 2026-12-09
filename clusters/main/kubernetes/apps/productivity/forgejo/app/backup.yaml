@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 6ca70e1bc83c2e061c1103cc058d4662e8cde0ba)
 ---
 # Restic repository credentials for the Forgejo PVC backup
 apiVersion: v1
