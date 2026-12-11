@@ -27,7 +27,7 @@ image:
     # -- Docker pull policy
     pullPolicy: IfNotPresent
     # -- Docker image tag, overrides the image tag whose default is the chart appVersion.
-    tag: '@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd'
+    tag: '@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06'
 # -- Docker registry secret names as an array
 imagePullSecrets: []
 # -- String to partially override template  (will maintain the release name)
