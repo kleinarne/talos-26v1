@@ -44,7 +44,7 @@ spec:
     # is fix-after, not fix-first. No Forgejo Actions receivers exist,
     # so the action-run webhook deprecation is moot here.
     image:
-      tag: "17.0.1"
+      tag: "17.0.4"
     strategy:
       type: Recreate
     persistence:
