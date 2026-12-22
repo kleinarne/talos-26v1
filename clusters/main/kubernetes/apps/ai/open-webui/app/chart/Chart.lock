@@ -1,7 +1,7 @@
 dependencies:
 - name: ollama
   repository: https://otwld.github.io/ollama-helm/
-  version: 1.92.0
+  version: 1.98.0
 - name: pipelines
   repository: https://helm.openwebui.com
   version: 0.12.2
@@ -11,5 +11,5 @@ dependencies:
 - name: terminals
   repository: https://helm.openwebui.com
   version: 0.7.0
-digest: sha256:bbcbd73efd2d6ba57bbe48711017a7122e072d5e16148517be99accfef727d4c
-generated: "2026-10-26T15:28:03.806211672Z"
+digest: sha256:9290af2f038769ce4d2259b73cbdf0d36d78995527295ee21fbc5beb9902640c
+generated: "2026-12-22T12:15:49.983675537Z"
