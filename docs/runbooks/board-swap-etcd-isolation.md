@@ -1,19 +1,22 @@
 # Runbook: Host board swap + dedicated NVMe pool for the cluster VM
 
-> **Status: PARTIALLY EXECUTED 2026-11-08 — Phases A–B done, Phase C/D
-> open.** The board swap and TrueNAS bring-up ran (execution report
-> below, verified actuals only). The etcd migration itself — Phase C
-> (tank-vm pool + VM rebuild on the NVMe) — was NOT executed: the
-> spare NVMe is still empty. Hardware models are published per the
-> ADR-002 redaction rule (models are publishable context, not
-> secrets; device serial numbers are not).
+> **Status: EXECUTED — board swap 2026-11-08, Phase C
+> rebuild-from-backups drill 2026-11-20; Phase D verification
+> PARTIAL.** Restores verified in-cluster 2026-11-20; first
+> scheduled backup cycle on the rebuilt cluster completed green
+> (census 2026-11-21; execution reports below). Phase D
+> measurement items (fsync acceptance numbers, ADR-001 load
+> test, NVMe SMART monitoring) and the VM-placement verification
+> remain open. Hardware models are published per the ADR-002
+> redaction rule (models are publishable context, not secrets;
+> device serial numbers are not).
 >
 > **Phase C/D execution addendum added 2026-11-20** (hard gates
 > G1–G4 in Preconditions, window sequence + restore order in
 > Phase C, verification detail in Phase D, restore-window rollback
-> semantics — session-ratified plan). Its checkboxes stay
-> unchecked until executed; the 2026-11-08 execution report below
-> remains the only executed actuals until the Phase D report lands.
+> semantics — session-ratified plan). Executed actuals live in
+> the 2026-11-08 and 2026-11-20 execution reports below;
+> checkboxes stay unchecked until verified.
 
 ## Goal
 
@@ -304,6 +307,86 @@ not the migration.
   port). Cross-VLAN firewall rule pending.
 - Cluster verified healthy after the final boot (DNS answers via
   blocky; node sees the GPU).
+
+## Execution report (2026-11-20/21 — Phase C drill; verified actuals)
+
+Basis: the commit/PR record of this repo (#496–#503), live
+cluster census output read by the operator on 2026-11-21 (operating
+floor verification rules), and operator-confirmed storage facts
+from the same day's session (garage relocation, G3 window-time
+replication, first salpica replication run). Only what those sources
+support is claimed here.
+
+**Drill executed; every restore verified; the backup write path
+confirmed the first night after the rebuild.**
+
+- Phase C ran per the addendum's window sequence: G1/G2 gates
+  merged (#496, 16:05 UTC), VM stopped, rebuild from repo-pinned
+  manifests, restores in the addendum's dependency order.
+- In-window fixes (#499–#502): unifi restore destination re-enabled
+  (missed by the G2 sweep); forgejo ReplicationSource guard field
+  is spec.paused, not a CNPG-style suspend; invalid restic.unlock
+  dropped from the restore destination.
+- Restores verified in-cluster (per the settle commit #503): four
+  CNPG recoveries (immich, nextcloud, paperless-ngx, vaultwarden)
+  plus authelia and lldap via the G1 recovery wiring; authelia and
+  vaultwarden PVCs; forgejo data PVC restored via the one-shot
+  ReplicationDestination (completed 20:31:42Z, verified in the UI,
+  PKM vault confirmed browsing); all VolSync destinations synced.
+- Settle (#503, merged 20:39 UTC): the G2 writer suspends revert —
+  15 VolSync pushers re-enabled, 6 CNPG ScheduledBackups resumed,
+  forgejo paused guard removed, temporary forgejo restore
+  destination deleted. G1 recovery wiring kept as the standing
+  seed-on-empty posture.
+- Backup verification 2026-11-21 (live kubectl census per the
+  operating floor — qualified kind names and ReplicationSource
+  status, never absence of errors): a CNPG catch-up generation
+  completed 20:43 UTC 2026-11-20 for all six databases right after
+  the settle, and the first scheduled nightly cycle on the rebuilt
+  cluster completed green — 6/6 backup.postgresql.cnpg.io
+  completed 00:25–01:01 UTC 2026-11-21 (vaultwarden 00:25, immich
+  00:35, nextcloud 00:38, paperless-ngx 00:46, lldap 00:58, authelia
+  01:01); VolSync 16/16 pushers Successful with lastSyncTime
+  00:01–01:11 UTC (media apps first in the window, unifi 00:33,
+  forgejo 01:07, per their crons). The drill therefore proved both
+  directions: restore-from-backups and resumed backup writes.
+
+Phase D still owes (operator-confirmed open as of 2026-11-21):
+
+- [ ] [VERIFY] Rebuilt VM placement: confirm the system zvol's pool
+      (tank-vm per plan) before ticking any Phase D storage item
+- [ ] etcd fsync latency vs pre-swap numbers — the ADR-001/ADR-004
+      acceptance numbers, not yet measured
+- [ ] ADR-001 acceptance test: restore burst under AI load
+- [ ] NVMe SMART monitoring in Grafana
+- [ ] Zombie zvol prune — cluster_v3 / cluster_v2 / temporarybackups
+      confirmed still present 2026-11-21
+- [ ] Standing replication guard (G3, corrected 2026-11-21): the
+      window-time cover executed as designed — one-time garage-dataset
+      replication to chocolate-mint before the VM shutdown
+      (operator-confirmed; [VERIFY: chocolate-mint replication
+      datasets/mounts on the live read] stays). The periodic
+      strawberry → chocolate-mint task was never placed and is
+      obsolete: Garage moved to whippedcream/encrypted/appdata/garage
+      (2026-11-20, before the backup wave — the verified census ran
+      against the new location), and strawberry retirement is in
+      progress (SMR mirror member). A scheduled off-site
+      replication to salpica ran for the first time the night of
+      2026-11-20/21 — a cover class G3's design could not provide.
+      [VERIFY: task scope, schedule, raw/encrypted sends — the
+      snapshot currently fires BEFORE the VolSync/CNPG wave
+      (00:01–01:11 UTC), misaligning the off-site copy by a backup
+      generation; align it after the wave. Retain the frozen
+      chocolate-mint replica until salpica proves consecutive green
+      cycles, then prune it in the strawberry-retirement cleanup —
+      the off-site gap is closed only when proven, not when first
+      run]
+- [ ] whippedcream co-location decision: the backup plane now
+      shares the pool that hosts the VM zvols — one pool death takes
+      cluster state and all backups together, making the open
+      VM-placement verification above load-bearing for the ADR-004
+      etcd-fsync isolation goal. Record a deliberate decision (ADR or
+      runbook line) once placement is confirmed
 
 ## Reference: current VM config (midclt vm.query, 2026-10-10)
 
