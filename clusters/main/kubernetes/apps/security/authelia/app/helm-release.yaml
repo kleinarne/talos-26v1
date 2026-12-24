@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: authelia
-      version: 35.0.1
+      version: 35.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -58,7 +58,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 35 14 * * *
+                schedule: 45 14 * * *
       configfile:
         enabled: true
         type: configmap
@@ -105,7 +105,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 35 14 * * *"
+                schedule: "0 45 14 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false

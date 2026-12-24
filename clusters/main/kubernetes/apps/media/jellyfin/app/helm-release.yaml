@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: jellyfin
-      version: 26.0.4
+      version: 26.2.2
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -48,7 +48,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 5 0 * * *
+                schedule: 45 14 * * *
       config:
         volsync:
           - name: backup
@@ -59,7 +59,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 4 0 * * *
+                schedule: 45 14 * * *
     service:
       main:
         type: LoadBalancer

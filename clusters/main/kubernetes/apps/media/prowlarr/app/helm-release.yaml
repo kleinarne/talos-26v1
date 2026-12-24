@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: prowlarr
-      version: 25.1.1
+      version: 25.4.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -44,7 +44,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 1 0 * * *
+                schedule: 45 14 * * *
     ingress:
       main:
         enabled: true
