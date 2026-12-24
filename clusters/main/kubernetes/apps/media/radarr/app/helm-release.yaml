@@ -52,7 +52,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 56 14 * * *
+                schedule: 0 15 * * *
       media:
         enabled: true
         existingClaim: media-nfs-pvc

@@ -48,7 +48,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 55 14 * * *
+                schedule: 0 15 * * *
       config:
         volsync:
           - name: backup
@@ -59,7 +59,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 55 14 * * *
+                schedule: 0 15 * * *
     service:
       main:
         type: LoadBalancer

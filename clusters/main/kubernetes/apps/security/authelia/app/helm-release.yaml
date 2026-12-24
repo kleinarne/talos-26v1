@@ -58,7 +58,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 55 14 * * *
+                schedule: 05 15 * * *
       configfile:
         enabled: true
         type: configmap
@@ -105,7 +105,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 55 14 * * *"
+                schedule: "0 05 15 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false

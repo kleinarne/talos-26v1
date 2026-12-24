@@ -103,7 +103,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 55 14 * * *"
+                schedule: "0 05 15 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false
@@ -118,7 +118,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 55 14 * * *
+                schedule: 05 15 * * *
       media:
 #        type: nfs
 #        server: ${TRUENAS_IP}
@@ -132,7 +132,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 55 14 * * *
+                schedule: 05 15 * * *
       consume:
         type: nfs
         server: ${TRUENAS_IP}
