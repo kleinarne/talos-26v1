@@ -74,7 +74,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 35 14 * * *"
+                schedule: "0 55 14 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false
@@ -89,7 +89,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 35 14 * * *
+                schedule: 55 14 * * *
       data:
         type: nfs
         server: ${TRUENAS_IP}
@@ -104,7 +104,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 35 14 * * *
+                schedule: 55 14 * * *
     ingress:
       main:
         enabled: true
