@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: paperless-ngx
-      version: 19.3.0
+      version: 19.10.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -103,7 +103,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 19 0 * * *"
+                schedule: "0 35 14 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false
@@ -118,7 +118,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 17 0 * * *
+                schedule: 35 14 * * *
       media:
 #        type: nfs
 #        server: ${TRUENAS_IP}
@@ -132,7 +132,7 @@ spec:
             src:
               enabled: true
               trigger:
-                schedule: 18 0 * * *
+                schedule: 35 14 * * *
       consume:
         type: nfs
         server: ${TRUENAS_IP}

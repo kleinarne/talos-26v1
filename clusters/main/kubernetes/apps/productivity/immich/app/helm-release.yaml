@@ -69,7 +69,7 @@ spec:
             credentials: garage
             scheduledBackups:
               - name: daily-backup
-                schedule: "0 20 0 * * *"
+                schedule: "0 35 14 * * *"
                 backupOwnerReference: self
                 immediate: true
                 suspend: false
