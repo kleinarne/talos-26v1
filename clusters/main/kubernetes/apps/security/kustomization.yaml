@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - authelia/ks.yaml
   - lldap/ks.yaml
+  - lldap-restore-test/ks.yaml
