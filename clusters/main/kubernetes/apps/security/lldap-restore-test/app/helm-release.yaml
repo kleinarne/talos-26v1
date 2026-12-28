@@ -58,7 +58,7 @@ spec:
         volsync:
           - name: backup
             type: restic
-            credentials: garage
+            credentials: oldgarage
             dest:
               enabled: false
             src:
@@ -84,7 +84,7 @@ spec:
                 memory: 512Mi
           recovery:
             method: object_store
-            credentials: garage
+            credentials: oldgarage
             pitrTarget:
               time: "2026-12-24 14:59:56.757327+00:00"
           backups:
@@ -96,4 +96,11 @@ spec:
         bucket: ${GARAGE_S3_BUCKET}
         accessKey: ${GARAGE_S3_ACCESSKEY}
         secretKey: ${GARAGE_S3_SECRETKEY}
+        encrKey: ${GARAGE_S3_ENCRYPTIONKEY}
+      oldgarage:
+        type: s3
+        url: ${GARAGE_S3_URL}
+        bucket: ${OLDGARAGE_S3_BUCKET}
+        accessKey: ${OLDGARAGE_S3_ACCESSKEY}
+        secretKey: ${OLDGARAGE_S3_SECRETKEY}
         encrKey: ${GARAGE_S3_ENCRYPTIONKEY}
